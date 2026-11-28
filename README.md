@@ -1,0 +1,216 @@
+# <img src="./docs/logo256.jpg" width="40" height="40" alt="skyRoute66 logo" style="vertical-align:middle"> SR66NSLayoutConstraint #
+
+#### An enhanced NSLayoutConstraint class for UIKit that simplifies programmatic Auto Layout with convenient initializers for creating layout constraints.
+
+![Swift](https://img.shields.io/static/v1?label=Swift&message=6.0%20or%20above&color=%23FF4400&style=plastic)
+![iOS](https://img.shields.io/static/v1?label=iOS&message=13.0%20or%20above&color=yellow&style=plastic)
+![License](https://img.shields.io/static/v1?label=license&message=MIT&color=green&style=plastic)
+![Category](https://img.shields.io/static/v1?label=category&message=User%20Interface&color=blue&style=plastic)
+
+---
+
+<img src="./docs/SR66NSLayoutConstraint.png" width="30%" alt="SR66NSLayoutConstraint screenshot">
+
+## VERSION HISTORY
+
+| Version | Date | Description | Author |
+| :--- | :--- | :--- | :--- |
+| v1.0.0 | 2026-11-20 | Initial Swift Package Manager release | @harrisonkong |
+
+## MINIMUM REQUIREMENTS
+
+**Swift** 6.0 or above
+
+**iOS** 13.0 or above
+
+## DEPENDENCIES
+
+- [SR66UIViewLengthCalculationBasis](https://github.com/harrisonkong/SR66UIViewLengthCalculationBasis) - 1.0.0 or above
+- [SR66UIDeviceUtilities](https://github.com/harrisonkong/SR66UIDeviceUtilities) - 1.0.0 or above
+
+**Note:** **Swift Package Manager** will automatically resolve and install the required dependencies.
+
+## WHAT IS IT?
+`SR66NSLayoutConstraint` enhances the functionality of `NSLayoutConstraint` by allowing these calculation methods for its constant:
+
+### X-axis and Y-axis to base on another dimension
+
+For example, you can set the leading constraint to 1/4 of the width of a view
+
+### Base on device screen size
+
+For example, you can set the width of a view to 80% of the screen size
+
+### Base on the shorter edge or longer edge of the device screen or another item
+
+For example, you can set the height of a square subview to 80% of the shorter edge of the superview so it always fits inside the superview regardless of device orientation. Such as the orange view inside the pink view in the demo below.
+
+## INSTALLATION
+
+### Swift Package Manager
+
+In Xcode, select:
+
+**File → Add Package Dependencies...**
+
+Enter the Git repository URL:
+
+```url
+https://github.com/harrisonkong/SR66NSLayoutConstraint
+```
+
+Add the `SR66NSLayoutConstraint` package product to your application target.
+
+Import the package in source files that use it:
+
+```swift
+import SR66NSLayoutConstraint
+```
+
+## HOW TO USE IT
+
+### About the Equation
+
+One important thing to remember is that this custom class only manipulates the **constant** of the layout equation using the alt 2nd item, alt multipler and alt calc basis.
+
+Remember the layout constraint equation for `NSLayoutConstraint` is:
+
+  `first-item.attribute = second-item.attribute x multiplier + constant`
+
+This custom class uses 3 additional parameters to change the constant as follow:
+
+  `first-item.attribute = second-item.attribute x multiplier + ( alt-2nd-item.alt-calc-basis x alt-multipler )`
+
+This means that: for dimension type constraints (i.e., width, height), if the original multiplier (the one used by the base class, **NOT** alt multiplier) is not set to a very small number (e.g. 0.0001), it will influent the final result, unless of course, that is what you intended.
+
+This also means that: for X-axis and Y-axis type constraints (e.g. leading anchor, trailing anchor), if the original multiplier is not set to 1.0, the result is probably not what you want.
+
+(If you construct the custom class programmatically using two of the convenient initializers instead of using Interface Builder, this will be automatically taken care of for you.)
+
+### Interface Builder
+
+1. Create an ordinary 2-item layout constraint then change the class in the *Identity Inspector* pane to SR66NSLayoutConstraint like this:
+
+	<img src="./docs/Identity-Inspector.png" alt="identity inspector pane screenshot" width="300">
+
+2. There will be 3 inspectable variables at the *Attribute Inspector* pane:
+
+	<img src="./docs/Attribute-Inspector.png" alt="attribute inspector pane screenshot" width="300">
+
+  - the 1st one **Alt Multiplier** is the alternative multiplier in the above equation, it is a CGFloat.
+  
+  - the 2nd attribute **Alt 2nd Item** is:
+  
+    - 0 = notAnItem, this is used when you just want to use the constant instead of calculation
+    - 1 = deviceScreen, the dimension of the screen of the device
+    - 2 = uiItem(UIView?), another descendent of UIView, note that if you use this option in Interface Builder, you must set the value of the UIView in the code because it is not possible to do this in Interface Builder. See Programmatically below.
+  
+  - the 3rd attribute **Alt Calc Basis** is an integer that corresponds to the following:
+
+    - 1 = width of the alt 2nd item (unless it is notAnItem, then this is ignored)
+    - 2 = height of the alt 2nd item (unless it is notAnItem, then this is ignored)
+    - 3 = shorter edge (width or height) of the alt 2nd item (unless it is notAnItem, then this is ignored)
+    - 4 = longer edge (width of height) of the alt 2nd item (unless it is notAnItem, then this is ignored)
+    - 5 = no calculation, set to the original constant
+    	- If this is set to any number less than 1, it will be assumed to be 1
+    	- If this is set to any number greater than 5, it will be assumed to be 5
+    
+3. Note that the actually layout will **NOT** be displayed at design time.
+
+4  **Important** : You must call the custom class method `viewWillLayoutSubviews()` in the same overridden method in the view controller if your app supports device rotations or if the layout can change on the fly in order to recalculate all the constraints.
+
+### Programmatically
+
+Create an instance of the class and then set the attributes (see Interface Builder above for explanations of the attributes).
+
+Then, if your app supports device rotation or if the layout will change on the fly, override viewWillLayoutSubviews() and call all the same methods of all `SR66NSLayoutConstraint`'s. This is not necessary if your app only works in one orientation and the layout does not change.
+
+#### Convenience Initializers
+
+````swift
+public convenience init(item: Any, attribute: NSLayoutConstraint.Attribute, relatedBy: NSLayoutConstraint.Relation, toItem: Any?, attribute secondAttribute: NSLayoutConstraint.Attribute, multiplier: CGFloat, constant: CGFloat, altSecondItem: SR66NSLayoutConstraintSecondItem, altCalculationBasis: UIView.LengthCalculationBasis, altMultiplier: CGFloat)
+    
+public convenience init(item: Any, attribute: NSLayoutConstraint.Attribute, altSecondItem: SR66NSLayoutConstraintSecondItem, altCalculationBasis: UIView.LengthCalculationBasis, altMultiplier: CGFloat)
+
+public convenience init(item: Any, attribute: NSLayoutConstraint.Attribute, altSecondItem: SR66NSLayoutConstraintSecondItem, altCalculationBasis: UIView.LengthCalculationBasis, constant: CGFloat)
+
+````
+
+#### Example ####
+
+```swift
+override func viewDidLoad() {
+
+  super.viewDidLoad()
+  
+  // Setting the alt second item of a constraint that is created in Interface Builder
+  
+  ibContraint.altSeondItem = .uiItem(myButton)
+  
+  // set the top anchor of viewA to 10% of screen height:
+  
+  viewATopConstraint = SR66NSLayoutConstraint(item: viewA as Any, attribute: .top, altSecondItem: .deviceScreen,   
+  altCalculationBasis: .height, altMultiplier: 0.1)
+  
+  viewATopConstraint.isActive = true
+  
+  // set width of viewA to 0.5 of the viewB:
+        
+  viewAWidthConstraint = SR66NSLayoutConstraint(item: viewA as Any, attribute: .width, altSecondItem: .uiItem(viewB),         altCalculationBasis: .width, altMultiplier: 0.5)
+
+  viewAWidthConstraint.isActive = true
+        
+  // set height of viewA to a constant of 40:
+        
+  viewAHeightConstraint = SR66NSLayoutConstraint(item: viewA as Any, attribute: .height, altSecondItem: .notAnItem,           altCalculationBasis: .constant, constant: 40.0)
+
+  viewAHeightConstraint.isActive = true
+}
+
+override func viewWillLayoutSubviews() {
+
+  ibContraint.viewWillLayoutSubviews()
+  viewATopConstraint.viewWillLayoutSubviews()
+  viewAWidthConstraint.viewWillLayoutSubviews()
+  viewAHeightConstraint.viewWillLayoutSubviews() // not necessary but in case the equation is changed later
+  
+}
+
+```
+
+Note that the attributes `altSecondItem` is of enumeration type that is declared inc`UIView+LengthCalculationBasis.swift` as follow:
+
+```swift
+public enum SR66NSLayoutConstraintSecondItem {
+    case notAnItem
+    case deviceScreen
+    case uiItem(UIView?)
+}
+```
+
+Note that the attributes `altCalculationBasis` is of enumeration type that is declared inc`UIView+LengthCalculationBasis.swift` as follow:
+
+```swift
+@objc public enum LengthCalculationBasis: Int {
+   case width = 1
+   case height
+   case shorterEdge
+   case longerEdge
+   case constant
+}
+```
+
+## DEMO APPLICATION
+
+<img src="./docs/portrait.png" width="25%" alt="Demo app portrait screenshot"> <img src="./docs/landscape.png" width="50%" alt="Demo app landscape screenshort">
+
+Want to see how it works in action? Simply clone the [SR66NSLayoutConstraint Demo Application](https://github.com/harrisonkong/SR66NSLayoutConstraint), exmaine the code, build, and run.
+
+## KNOWN ISSUES
+
+There are no known issues currently.
+
+## LICENSE
+
+`SR66NSLayoutConstraint` is available under the [MIT License](LICENSE).
+
