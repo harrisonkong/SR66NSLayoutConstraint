@@ -204,7 +204,7 @@ Note that the attributes `altCalculationBasis` is of enumeration type that is de
 
 <img src="./docs/portrait.png" width="25%" alt="Demo app portrait screenshot"> <img src="./docs/landscape.png" width="50%" alt="Demo app landscape screenshort">
 
-Want to see how it works in action? Simply clone the [SR66NSLayoutConstraint Demo Application](https://github.com/harrisonkong/SR66NSLayoutConstraint), exmaine the code, build, and run.
+Want to see how it works in action? Simply clone the [SR66NSLayoutConstraint Demo Application](https://github.com/harrisonkong/SR66NSLayoutConstraintDemo), exmaine the code, build, and run.
 
 ## KNOWN ISSUES
 
